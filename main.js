@@ -10,6 +10,7 @@ let timerInterval;
 let isGameActive = false;
 let goalPosition;
 let goalMesh;
+let isInitialized = false;
 
 // Physics constants
 const GRAVITY = 0.3;
@@ -53,6 +54,8 @@ const mazeLayout = [
 
 // Initialize the game
 function init() {
+    console.log('Initializing game...');
+
     // Scene setup
     scene = new THREE.Scene();
     scene.background = new THREE.Color(0x87CEEB);
@@ -70,11 +73,19 @@ function init() {
 
     // Renderer setup
     const container = document.getElementById('gameContainer');
+    console.log('Container found:', container);
+
+    if (!container) {
+        console.error('gameContainer not found!');
+        return;
+    }
+
     renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
+    console.log('Renderer added to container');
 
     // Lighting
     const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
@@ -101,6 +112,9 @@ function init() {
     window.addEventListener('resize', onWindowResize);
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
+
+    isInitialized = true;
+    console.log('Initialization complete');
 
     // Start animation loop
     animate();
@@ -281,26 +295,50 @@ function updatePhysics() {
 
 function animate() {
     requestAnimationFrame(animate);
-    updatePhysics();
-    renderer.render(scene, camera);
+
+    if (isInitialized && renderer && scene && camera) {
+        updatePhysics();
+        renderer.render(scene, camera);
+    }
 }
 
 function onWindowResize() {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    if (camera && renderer) {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+    }
 }
 
 function startGame() {
+    console.log('Start game called');
+
+    if (!isInitialized) {
+        console.error('Game not initialized yet!');
+        return;
+    }
+
     // Hide start screen, show game screen
-    document.getElementById('startScreen').classList.add('hidden');
-    document.getElementById('gameScreen').classList.remove('hidden');
+    const startScreen = document.getElementById('startScreen');
+    const gameScreen = document.getElementById('gameScreen');
 
-    isGameActive = true;
-    gameStartTime = Date.now();
+    console.log('Start screen:', startScreen);
+    console.log('Game screen:', gameScreen);
 
-    // Start timer
-    timerInterval = setInterval(updateTimer, 100);
+    if (startScreen && gameScreen) {
+        startScreen.classList.add('hidden');
+        gameScreen.classList.remove('hidden');
+
+        isGameActive = true;
+        gameStartTime = Date.now();
+
+        // Start timer
+        timerInterval = setInterval(updateTimer, 100);
+
+        console.log('Game started, isGameActive:', isGameActive);
+    } else {
+        console.error('Screen elements not found!');
+    }
 }
 
 function updateTimer() {
@@ -308,45 +346,90 @@ function updateTimer() {
     const seconds = Math.floor(elapsed / 1000);
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
-    const milliseconds = Math.floor((elapsed % 1000) / 100);
 
     const timeString = `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
-    document.getElementById('timer').textContent = timeString;
+    const timerElement = document.getElementById('timer');
+    if (timerElement) {
+        timerElement.textContent = timeString;
+    }
 }
 
 function winGame() {
     isGameActive = false;
     clearInterval(timerInterval);
 
-    const finalTime = document.getElementById('timer').textContent;
-    document.getElementById('finalTime').textContent = finalTime;
+    const timerElement = document.getElementById('timer');
+    const finalTimeElement = document.getElementById('finalTime');
+
+    if (timerElement && finalTimeElement) {
+        const finalTime = timerElement.textContent;
+        finalTimeElement.textContent = finalTime;
+    }
 
     // Show victory screen
     setTimeout(() => {
-        document.getElementById('gameScreen').classList.add('hidden');
-        document.getElementById('victoryScreen').classList.remove('hidden');
+        const gameScreen = document.getElementById('gameScreen');
+        const victoryScreen = document.getElementById('victoryScreen');
+
+        if (gameScreen && victoryScreen) {
+            gameScreen.classList.add('hidden');
+            victoryScreen.classList.remove('hidden');
+        }
     }, 500);
 }
 
 function restartGame() {
     // Hide victory screen, show start screen
-    document.getElementById('victoryScreen').classList.add('hidden');
-    document.getElementById('startScreen').classList.remove('hidden');
+    const victoryScreen = document.getElementById('victoryScreen');
+    const startScreen = document.getElementById('startScreen');
+
+    if (victoryScreen && startScreen) {
+        victoryScreen.classList.add('hidden');
+        startScreen.classList.remove('hidden');
+    }
 
     // Reset sphere position
-    sphereMesh.position.set(sphere.x, SPHERE_RADIUS, sphere.z);
-    sphereMesh.rotation.set(0, 0, 0);
-    velocity.set(0, 0, 0);
+    if (sphereMesh && sphere) {
+        sphereMesh.position.set(sphere.x, SPHERE_RADIUS, sphere.z);
+        sphereMesh.rotation.set(0, 0, 0);
+        velocity.set(0, 0, 0);
+    }
 
     // Reset timer
-    document.getElementById('timer').textContent = '00:00';
+    const timerElement = document.getElementById('timer');
+    if (timerElement) {
+        timerElement.textContent = '00:00';
+    }
 }
 
 // Initialize the game when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
+    console.log('DOM loaded, setting up event listeners...');
+
     // Event listeners for UI buttons
-    document.getElementById('startButton').addEventListener('click', startGame);
-    document.getElementById('restartButton').addEventListener('click', restartGame);
+    const startButton = document.getElementById('startButton');
+    const restartButton = document.getElementById('restartButton');
+
+    console.log('Start button:', startButton);
+    console.log('Restart button:', restartButton);
+
+    if (startButton) {
+        startButton.addEventListener('click', () => {
+            console.log('Start button clicked');
+            startGame();
+        });
+    } else {
+        console.error('Start button not found!');
+    }
+
+    if (restartButton) {
+        restartButton.addEventListener('click', () => {
+            console.log('Restart button clicked');
+            restartGame();
+        });
+    } else {
+        console.error('Restart button not found!');
+    }
 
     // Initialize the game
     init();
