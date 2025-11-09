@@ -342,9 +342,12 @@ function restartGame() {
     document.getElementById('timer').textContent = '00:00';
 }
 
-// Event listeners for UI buttons
-document.getElementById('startButton').addEventListener('click', startGame);
-document.getElementById('restartButton').addEventListener('click', restartGame);
+// Initialize the game when DOM is ready
+document.addEventListener('DOMContentLoaded', () => {
+    // Event listeners for UI buttons
+    document.getElementById('startButton').addEventListener('click', startGame);
+    document.getElementById('restartButton').addEventListener('click', restartGame);
 
-// Initialize the game when page loads
-init();
+    // Initialize the game
+    init();
+});
