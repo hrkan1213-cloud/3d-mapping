@@ -1,0 +1,20 @@
+{
+  "name": "roll-the-sphere",
+  "version": "1.0.0",
+  "description": "3D maze game where you roll a sphere to find the exit",
+  "main": "index.html",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": ["3d", "game", "maze", "three.js"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.158.0"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+}

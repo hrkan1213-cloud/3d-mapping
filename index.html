@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roll the Sphere - 3D Maze Game</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Start Screen -->
+    <div id="startScreen" class="screen">
+        <div class="start-content">
+            <h1 class="game-title">ROLL THE SPHERE</h1>
+            <p class="game-description">Navigate the sphere through the maze to reach the goal!</p>
+            <div class="controls-info">
+                <p><strong>Controls:</strong></p>
+                <p>↑ ↓ ← → Arrow Keys to move</p>
+            </div>
+            <button id="startButton" class="game-button">START GAME</button>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="gameScreen" class="screen hidden">
+        <div id="gameInfo">
+            <div class="info-item">
+                <span>Time: <span id="timer">00:00</span></span>
+            </div>
+            <div class="info-item">
+                <span id="message"></span>
+            </div>
+        </div>
+        <div id="gameContainer"></div>
+    </div>
+
+    <!-- Victory Screen -->
+    <div id="victoryScreen" class="screen hidden">
+        <div class="victory-content">
+            <h1 class="victory-title">CONGRATULATIONS!</h1>
+            <p class="victory-message">You've completed the maze!</p>
+            <p class="victory-time">Time: <span id="finalTime">00:00</span></p>
+            <button id="restartButton" class="game-button">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <script type="module" src="/main.js"></script>
+</body>
+</html>
